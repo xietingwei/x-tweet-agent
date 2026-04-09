@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X推文翻译系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .control-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .tweet-list {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #667eea;
+        }
+        
+        .blogger-info {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .blogger-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .blogger-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .blogger-name {
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        
+        .blogger-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .stat-value {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .control-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .control-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .status-running {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-stopped {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .status-dot-running {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot-stopped {
+            background: #dc3545;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .tweet-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .tweet-table th {
+            text-align: left;
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .tweet-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+        
+        .tweet-row:hover {
+            background: #f8f9fa;
+        }
+        
+        .tweet-content {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .tweet-original {
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .tweet-translated {
+            color: #28a745;
+            font-weight: 500;
+        }
+        
+        .tweet-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .tweet-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-published {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-deleted {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .tweet-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            border-radius: 6px;
+        }
+        
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card-label {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .notification-success {
+            background: #28a745;
+        }
+        
+        .notification-error {
+            background: #dc3545;
+        }
+        
+        .notification-info {
+            background: #17a2b8;
+        }
+        
+        .notification-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9em;
+            border-top: 1px solid #e9ecef;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐦 X推文翻译系统</h1>
+            <p class="subtitle">监控 · 翻译 · 发布 · 管理</p>
+        </header>
+        
+        <div class="main-content">
+            <!-- 左侧控制面板 -->
+            <div class="control-panel">
+                <h2 class="section-title">📊 控制面板</h2>
+                
+                <!-- 博主信息 -->
+                <div class="blogger-info">
+                    <div class="blogger-header">
+                        <div class="blogger-avatar" id="blogger-avatar">WG</div>
+                        <div>
+                            <div class="blogger-name" id="blogger-name">WatcherGuru</div>
+                            <div id="blogger-description">加载中...</div>
+                        </div>
+                    </div>
+                    <div class="blogger-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="followers-count">--</div>
+                            <div class="stat-label">粉丝</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="tweet-count">--</div>
+                            <div class="stat-label">推文</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 任务状态 -->
+                <div class="status-indicator" id="task-status">
+                    <div class="status-dot status-dot-stopped"></div>
+                    <span>任务已停止</span>
+                </div>
+                
+                <!-- 博主设置 -->
+                <div class="control-group">
+                    <label class="control-label">监控博主</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" class="control-input" id="blogger-input" value="WatcherGuru">
+                        <button class="btn btn-primary" onclick="updateBlogger()">更改</button>
+                    </div>
+                </div>
+                
+                <!-- 间隔设置 -->
+                <div class="control-group">
+                    <label class="control-label">任务间隔（秒）</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" class="control-input" id="interval-input" value="60" min="10">
+                        <button class="btn btn-primary" onclick="updateInterval()">修改</button>
+                    </div>
+                </div>
+                
+                <!-- 控制按钮 -->
+                <div class="button-group">
+                    <button class="btn btn-success" id="start-btn" onclick="startScheduler()">开始任务</button>
+                    <button class="btn btn-danger" id="stop-btn" onclick="stopScheduler()" disabled>停止任务</button>
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-warning" onclick="executeNow()" style="width: 100%;">立即执行一次</button>
+                </div>
+            </div>
+            
+            <!-- 右侧推文列表 -->
+            <div class="tweet-list">
+                <h2 class="section-title">📝 翻译推文列表</h2>
+                
+                <div id="tweets-container">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>加载推文数据...</p>
+                    </div>
+                </div>
+                
+                <!-- 统计面板 -->
+                <div class="stats-panel">
+                    <div class="stat-card">
+                        <div class="stat-card-value" id="total-count">--</div>
+                        <div class="stat-card-label">总推文</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-value" id="pending-count">--</div>
+                        <div class="stat-card-label">待发布</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-value" id="published-count">--</div>
+                        <div class="stat-card-label">已发布</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-value" id="deleted-count">--</div>
+                        <div class="stat-card-label">已删除</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>X推文翻译系统 v1.0.0 | 默认博主: WatcherGuru | 默认间隔: 60秒</p>
+            <p>注意：发布功能需要OAuth 1.0a认证，当前使用模拟发布进行测试</p>
+        </footer>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // 全局状态
+        let currentBlogger = 'WatcherGuru';
+        let currentInterval = 60;
+        let isSchedulerRunning = false;
+        let ws = null;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialData();
+            connectWebSocket();
+        });
+        
+        // 加载初始数据
+        async function loadInitialData() {
+            try {
+                // 加载博主信息
+                await loadBloggerInfo();
+                
+                // 加载调度器状态
+                await loadSchedulerStatus();
+                
+                // 加载推文列表
+                await loadTweets();
+                
+                // 加载统计信息
+                await loadStats();
+                
+            } catch (error) {
+                showNotification('加载数据失败: ' + error.message, 'error');
+            }
+        }
+        
+        // 连接WebSocket
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                console.log('WebSocket连接已建立');
